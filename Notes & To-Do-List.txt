@@ -1,0 +1,66 @@
+📟 Project: Imitation Hotline – Handover Documentation
+1. System Architecture
+The game uses a Data-Driven Approach. The logic is separated into three distinct layers to make it easy to scale and modify.
+
+The Data (AnomalyData.cs): ScriptableObjects that act as "Files." Each asset contains the name, risk level, description, and the caller's dialogue clues.
+
+The Brain (IERF_Manager.cs): The master controller. It picks the caller, tracks the day, calculates pay/rent, and manages the UI text/images.
+
+The UI (AnomalySelectionUI.cs & AnomalyButton.cs): Dynamic list generation. It looks at the Manager's list and automatically spawns a button for every monster.
+
+🛠️ Connection Checklist (Inspector)
+If the game isn't "talking" to the screen, check these slots:
+
+On the IERF_Manager GameObject:
+Archive: Drag in all AnomalyData files.
+
+Monitor Text: Link the TMP object for transcriptions.
+
+Monitor Display: Link the UI Image for monster photos.
+
+Wallet UI: Link the TMP object for the dollar amount.
+
+On the Content Object (Inside ScrollView):
+AnomalySelectionUI Script:
+
+Button Prefab: Drag in the AnomalyButton prefab.
+
+Manager: Link the IERF_Manager from the Hierarchy.
+
+Components: Must have a Vertical Layout Group and a Content Size Fitter (Vertical Fit: Preferred Size).
+
+🚧 Pending Tasks (What You Need to Code Next)
+1. The "Selection" Logic
+Currently, the buttons exist, but clicking them doesn't "lock in" a choice.
+
+Task: Create a public AnomalyData currentSelection; in IERF_Manager.
+
+Task: Update AnomalyButton.OnClick() to call a function in the Manager that sets this variable.
+
+2. The "Submit" Button
+You need a physical button on the UI (e.g., "SEND REPORT").
+
+Logic: When clicked, compare currentSelection.name to currentCallerTarget.name.
+
+Action: If they match, increment dailyCorrect. Then call StartNewCall().
+
+3. The Mailbox System
+The plot requires reading emails from Susan (Landlord) and HR.
+
+Task: Create a MailboxPanel and a CallCenterPanel.
+
+Task: Create a WindowManager.cs to toggle .SetActive(true/false) between them.
+
+4. Day Transitions
+At the end of Call 4, the "Shift Summary" should appear.
+
+Task: If TotalMoney >= 300, subtract 300 (Rent) and trigger "Day 2."
+
+Task: Day 2 should unlock the Hunter and Hive entries in the Archive.
+
+💡 Technical Notes
+Namespace Errors: Always ensure using TMPro; and using UnityEngine.UI; are at the top of any script touching the interface.
+
+90s Aesthetic: The MonitorDisplay Image should have "Preserve Aspect" checked to prevent stretching monster sprites.
+
+GameOver: The game-over condition triggers if TotalMoney < 300 at the end of the shift summary.
